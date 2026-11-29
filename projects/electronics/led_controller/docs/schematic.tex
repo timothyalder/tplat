@@ -1,0 +1,115 @@
+% LED bar controller: ESP32-C3 SuperMini running WLED, driving a WS2812B strip.
+% Build: pdflatex schematic.tex (PDF), or for the web:
+%   latex schematic.tex && dvisvgm --no-fonts --bbox=papersize schematic.dvi -o schematic.svg
+\documentclass[border=8pt]{standalone}
+\usepackage{iftex}
+\ifpdf\else\def\pgfsysdriver{pgfsys-dvisvgm.def}\fi
+\usepackage[T1]{fontenc}
+\usepackage[siunitx, american]{circuitikz}
+\usetikzlibrary{calc}
+\usepackage{helvet}
+\usepackage{xcolor}
+\pagecolor{white}
+\renewcommand{\familydefault}{\sfdefault}
+
+\tikzset{
+  block/.style={draw, thick, fill=gray!8, minimum width=3cm, align=center},
+  pin/.style={font=\small},
+  net/.style={font=\small\itshape, text=blue!60!black},
+}
+
+\begin{document}
+\begin{circuitikz}[line width=0.7pt]
+  % ---------------------------------------------------------------- blocks
+  % USB-C breakout (5 V in)
+  \draw[thick, fill=gray!8] (-2.0,8.6) rectangle (1.0,10.6);
+  \node[align=center] at (-1.1,9.6) {\textbf{J1}\\\footnotesize USB-C};
+  \node[pin, anchor=east] at (1.0,10.0) {VBUS};
+  \node[pin, anchor=east] at (1.0,9.0) {GND};
+  \node[font=\footnotesize, align=center, anchor=north] at (-0.5,8.5) {5\,V 2.1\,A charger};
+
+  % ESP32-C3 SuperMini
+  \draw[thick, fill=gray!8] (7.0,-0.2) rectangle (10.4,7.6);
+  \node[align=center] at (8.7,4.6) {\textbf{U1}\\ESP32-C3\\SuperMini\\[2pt]\footnotesize WLED};
+  \node[pin, anchor=north] at (8.0,7.6) {5V};
+  \node[pin, anchor=south] at (8.0,-0.2) {GND};
+  \node[pin, anchor=east]  at (10.4,6.5) {GPIO1};
+  \node[pin, anchor=east]  at (10.4,3.5) {GPIO2};
+  \node[pin, anchor=east]  at (10.4,2.8) {GPIO3};
+  \node[pin, anchor=east]  at (10.4,2.1) {GPIO4};
+  \node[pin, anchor=east]  at (10.4,1.4) {3V3};
+
+  % INMP441 microphone
+  \draw[thick, fill=gray!8] (14.6,-0.6) rectangle (17.6,4.0);
+  \node[align=center] at (16.45,1.7) {\textbf{MK1}\\INMP441\\\footnotesize I\textsuperscript{2}S mic};
+  \node[pin, anchor=west] at (14.6,3.5) {SCK};
+  \node[pin, anchor=west] at (14.6,2.8) {WS};
+  \node[pin, anchor=west] at (14.6,2.1) {SD};
+  \node[pin, anchor=west] at (14.6,1.4) {VDD};
+  \node[pin, anchor=west] at (14.6,0.7) {L/R};
+  \node[pin, anchor=west] at (14.6,0.0) {GND};
+
+  % WS2812B strip
+  \draw[thick, fill=gray!8] (21.0,4.6) rectangle (24.0,10.6);
+  \node[align=center] at (22.65,7.6) {\textbf{LED1}\\WS2812B\\strip\\[2pt]\footnotesize 72 LEDs\\\footnotesize 0.5\,m};
+  \node[pin, anchor=west] at (21.0,10.0) {5V};
+  \node[pin, anchor=west] at (21.0,6.5) {DIN};
+  \node[pin, anchor=west] at (21.0,5.2) {GND};
+
+  % ---------------------------------------------------------------- power
+  % VBUS rail: straight from the breakout to the strip
+  \draw (1.0,10.0) to[short, -*] (3.2,10.0) to[short, -*] (5.0,10.0) -- (21.0,10.0);
+  \node[net, anchor=south] at (12.5,10.0) {VBUS: strip current, never through D1 or U1};
+  \draw (1.0,9.0) -- (1.6,9.0) node[ground]{};
+
+  % C1 across the strip supply
+  \draw (3.2,10.0) to[eC, l_=C1, a^={1000\,$\mu$F}] (3.2,8.0) node[ground]{};
+
+  % D1 feeds only the logic 5 V
+  \draw (5.0,10.0) -- (5.0,8.8) to[D*, l_=D1, a^=1N5819, -*] (8.0,8.8);
+  \draw (8.0,8.8) -- (8.0,7.6);
+  \draw (8.0,8.8) -- (18.2,8.8) node[circ]{};
+  \node[net, anchor=south] at (11.2,8.8) {+5\,V logic};
+  \draw (8.0,-0.2) -- (8.0,-0.6) node[ground]{};
+
+  % C2 decoupling at U2
+  \draw (18.2,8.8) to[C, l_=C2, a^={100\,nF}] (18.2,7.4) node[ground]{};
+
+  % ---------------------------------------------------------------- data
+  \node[buffer port, anchor=in] (U2) at (13.6,6.5) {};
+  \draw (10.4,6.5) to[short, -*] (12.4,6.5) -- (U2.in);
+  \node[pin, anchor=south] at (13.35,6.5) {12};
+  \node[pin, anchor=south] at (15.85,6.5) {11};
+  \draw (U2.center |- 0,8.8) -- ($(U2.center)!0.5!(U2.center |- U2.north)$);
+  \draw ($(U2.center)!0.5!(U2.center |- U2.south)$) -- ++(0,-0.55) node[ground]{};
+  \node[circ] at (U2.center |- 0,8.8) {};
+  \node[pin, anchor=west] at ([yshift=8mm]U2.center) {14};
+  
+  \node[pin, anchor=west] at ([yshift=-8mm]U2.center) {13 $\overline{\mathrm{OE}}$};
+  \node[font=\small, anchor=west] at (15.1,5.15) {\textbf{U2} 74AHCT125};
+
+  % R2 pull-down holds the data line low while the C3 boots
+  \draw (12.4,6.5) to[R, l_=R2, a^={10\,k$\Omega$}] (12.4,4.8) node[ground]{};
+
+  % R1 series resistor protects LED 1
+  \draw (U2.out) -- (16.4,6.5) to[R, l_={R1 330\,$\Omega$}] (19.4,6.5) -- (21.0,6.5);
+  \draw (21.0,5.2) -- (20.2,5.2) node[ground]{};
+
+  % ---------------------------------------------------------------- mic
+  \draw (10.4,3.5) -- (14.6,3.5);
+  \draw (10.4,2.8) -- (14.6,2.8);
+  \draw (10.4,2.1) -- (14.6,2.1);
+  \draw (10.4,1.4) -- (14.6,1.4);
+  \node[net, anchor=south] at (12.4,1.4) {3V3};
+  \draw (14.6,0.7) -- (13.6,0.7) to[short, *-] (13.6,0.0);
+  \draw (14.6,0.0) -- (13.6,0.0) -- (13.6,-0.4) node[ground]{};
+
+  % ---------------------------------------------------------------- notes
+  \node[anchor=north west, font=\footnotesize, align=left, text width=7.6cm] at (-1.6,6.6) {%
+    WLED: LED pin 1, 72 LEDs, WS281x GRB, ABL 1500\,mA.\\
+    AudioReactive: Generic I\textsuperscript{2}S, SD 4, WS 3, SCK 2.\\[3pt]
+    U2 pin 7 to GND; unused inputs and $\overline{\mathrm{OE}}$s tied to GND.\\
+    U2 must be AHCT/HCT: 3.3\,V in, 5\,V out.\\
+    L/R tied low: mic answers in the left slot.};
+\end{circuitikz}
+\end{document}
