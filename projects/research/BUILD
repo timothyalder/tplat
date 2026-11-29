@@ -6,6 +6,7 @@ doc_section(
         "thesis.md",
         "vcsel.md",
         "bushfire.md",
+        "hev.md",
     ],
     data = [":data"],
     index = "index.md",
