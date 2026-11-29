@@ -4,6 +4,7 @@ doc_section(
     name = "docs",
     srcs = [
         "bpf.md",
+        "monitoring.md",
         "pdu.md",
         "security.md",
         "//projects/networking/docs/osi",
@@ -11,7 +12,6 @@ doc_section(
         "//projects/networking/gopher/docs",
         "//projects/networking/mqtt/docs",
         "//projects/networking/last_mile/docs",
-        "//projects/networking/comp3310_tutorials/docs",
         "//projects/networking/docs/analysis",
     ],
     index = "index.md",
