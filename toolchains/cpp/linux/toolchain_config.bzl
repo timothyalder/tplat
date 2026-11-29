@@ -26,7 +26,7 @@ def _impl(ctx):
             tool_path(name = "objdump", path = "/bin/false"),
         ],
         cxx_builtin_include_directories = [
-            "/usr/lib/llvm-18/lib/clang/18/include",
+            "/usr/lib",
             "/usr/include",
             "/usr/include/x86_64-linux-gnu",
             "/usr/include/c++",
