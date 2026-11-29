@@ -13,4 +13,4 @@ My tutorial notes from COMP3310 Computer Networks at ANU in 2024 (taken as ENGN3
 - [Week 10 — Congestion and Measurement](./congestion.md)
 - [Week 11 — Network Security](./security.md)
 
-The assignments from the same course are written up separately under [Gopher](../../gopher/docs/index.md) and [MQTT](../../mqtt/docs/index.md).
+The assignments from the same course are written up separately under [Last-Mile Network Design](../../last_mile/docs/index.md), [Gopher](../../gopher/docs/index.md) and [MQTT](../../mqtt/docs/index.md).
