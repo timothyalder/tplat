@@ -10,6 +10,7 @@ doc_section(
         "//projects/networking/docs/tcpip",
         "//projects/networking/gopher/docs",
         "//projects/networking/mqtt/docs",
+        "//projects/networking/last_mile/docs",
         "//projects/networking/docs/analysis",
     ],
     index = "index.md",
