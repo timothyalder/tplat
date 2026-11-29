@@ -1,0 +1,122 @@
+% Garage door controller schematic.
+% Build the SVG used on the page (TeX Live + circuitikz):
+%   latex -jobname=schematic '\def\pgfsysdriver{pgfsys-dvisvgm.def}\input{schematic.tex}'
+%   dvisvgm --no-fonts -o schematic.svg schematic.dvi
+% pdflatex schematic.tex also works for a PDF.
+\documentclass[border=0pt]{standalone}
+\usepackage[european, straightvoltages]{circuitikz}
+\usepackage[scaled]{helvet}
+\usepackage[T1]{fontenc}
+\usepackage{sansmath}
+\usepackage{siunitx}
+\sisetup{mode=text}
+% Helvetica (T1) has no Omega glyph; borrow it from OT1 sans.
+\newcommand{\ohms}{{\fontencoding{OT1}\fontfamily{cmss}\selectfont\char10}}
+\renewcommand{\familydefault}{\sfdefault}
+\sansmath
+\usetikzlibrary{backgrounds}
+
+\ctikzset{resistors/scale=0.75, capacitors/scale=0.8, switches/scale=0.9}
+\tikzset{
+  pin/.style={font=\footnotesize},
+  note/.style={font=\scriptsize, align=left, text=black!70},
+  block/.style={draw, thick, fill=white},
+}
+
+\begin{document}
+\begin{circuitikz}[
+    show background rectangle,
+    background rectangle/.style={fill=white},
+    inner frame sep=8pt,
+  ]
+
+  % ------------------------------------------------------------------
+  % U1: ESP32-C3 SuperMini
+  % ------------------------------------------------------------------
+  \draw[block] (0,-7.5) rectangle (3.5,5.5);
+  \node[font=\bfseries\small, align=center] at (1.75,0.3) {U1\\ESP32-C3\\SuperMini};
+
+  % left-hand pins
+  \node[pin, anchor=west] at (0,4)  {5V};
+  \node[pin, anchor=west] at (0,1)  {3V3};
+  \node[pin, anchor=west] at (0,-6) {GND};
+  % right-hand pins
+  \node[pin, anchor=east] at (3.5,4)  {GPIO7};
+  \node[pin, anchor=east] at (3.5,-1) {GPIO4};
+  \node[pin, anchor=east] at (3.5,-6) {GPIO3};
+
+  % 5 V in from the USB charger
+  \draw (0,4) -- (-3,4) node[ocirc]{};
+  \node[note, anchor=south east, align=right] at (-3.1,4.1) {5\,V USB charger\\(via USB-C)};
+
+  % 3V3 rail with bulk capacitor
+  \draw (0,1) -- (-1.5,1) node[circ]{};
+  \draw (-1.5,1) -- (-1.5,1.8) node[vcc]{3V3};
+  \draw (-1.5,1) to[eC, l_=C3, a^=\SI{100}{\micro\farad}] (-1.5,-1.4) node[ground]{};
+
+  % ground
+  \draw (0,-6) -- (-1.5,-6) node[ground]{};
+
+  % ------------------------------------------------------------------
+  % Relay drive: GPIO7 -> relay module IN, R1 pull-down
+  % ------------------------------------------------------------------
+  \draw (3.5,4) -- (5,4) node[circ]{} -- (8,4);
+  \draw (5,4) to[R, l_=R1, a^=10\,k\ohms] (5,1.6) node[ground]{};
+
+  % relay module (coil side as a block)
+  \draw[block] (8,2.5) rectangle (11,6.5);
+  \node[pin, anchor=west] at (8,5.5) {VCC};
+  \node[pin, anchor=west] at (8,4)   {IN};
+  \node[pin, anchor=west] at (8,3)   {GND};
+  \node[font=\bfseries\small, align=center] at (9.75,7.25) {K1 relay module};
+  \node[note, align=center] at (9.75,6.85) {3.3\,V, high-level trigger};
+
+  \draw (8,5.5) -- (6.6,5.5) -- (6.6,6.2) node[vcc]{3V3};
+  \draw (8,3) -- (6.6,3) -- (6.6,2.4) node[ground]{};
+
+  % relay contacts COM-NO
+  \draw (12.5,2.5) to[nos, l_={K1}] (12.5,5.5);
+  \draw[dashed] (11,4) -- (12.5,4);
+  \node[pin, anchor=west] at (12.55,5.75) {NO};
+  \node[pin, anchor=west] at (12.55,2.25) {COM};
+
+  % wall button in parallel, then the opener terminals
+  \draw (12.5,5.5) -- (12.5,6.5) -- (15,6.5) node[circ]{} -- (18,6.5);
+  \draw (12.5,2.5) -- (12.5,1.5) -- (15,1.5) node[circ]{} -- (18,1.5);
+  \draw (15,1.5) to[push button, l_={\shortstack[l]{wall button\\(existing)}}] (15,6.5);
+
+  % opener terminal block
+  \draw[block] (18,0.5) rectangle (21.5,7.5);
+  \draw (18,6.5) node[ocirc]{};
+  \draw (18,1.5) node[ocirc]{};
+  \node[pin, anchor=west] at (18.2,6.5) {OSC};
+  \node[pin, anchor=west] at (18.2,1.5) {GND};
+  \node[font=\bfseries\small, align=center] at (19.75,4.5) {Opener};
+  \node[note, align=center] at (19.75,3.5) {B\&D SDO-3V1\\terminal block};
+
+  % ------------------------------------------------------------------
+  % Reed inputs. Each: 1 k series, 100 nF to GND at the pin,
+  % 4.7 k pull-up at the terminal, NC reed to GND over ~10 m of cable.
+  % ------------------------------------------------------------------
+  \foreach \y/\gp/\cap/\rs/\rp/\sw/\what in {
+      -1/GPIO4/C1/R2/R4/S1/open,
+      -6/GPIO3/C2/R3/R5/S2/closed} {
+    \draw (3.5,\y) -- (5,\y) node[circ]{};
+    \draw (5,\y) to[C, l_=\cap, a^=\SI{100}{\nano\farad}] (5,\y-2) node[ground]{};
+    \draw (5,\y) to[R, l=\rs, a_=1\,k\ohms] (8,\y) node[circ]{};
+    \draw (8,\y) to[R, l_=\rp, a^=4.7\,k\ohms] (8,\y+2.2) node[vcc]{3V3};
+    \draw (8,\y) -- (10,\y) node[ocirc]{};
+    \draw (10,\y-2) node[ocirc]{} -- (9.4,\y-2) node[ground]{};
+    \node[note, anchor=south] at (10,\y+0.1) {J2};
+    % field wiring to the reed
+    \draw[densely dashed] (10,\y) -- (12.5,\y);
+    \draw[densely dashed] (10,\y-2) -- (12.5,\y-2);
+    \draw (12.5,\y) to[nos] (12.5,\y-2);
+    \draw[dotted, thick] (12.5,\y-1) ellipse (0.55 and 0.85);
+    \node[note, anchor=west] at (13.3,\y-0.8) {\textbf{\sw}: MC-58 reed, \what\ endstop};
+    \node[note, anchor=west] at (13.3,\y-1.2) {closed when the door magnet is beside it};
+    \node[note, anchor=north] at (11.25,\y-2.1) {$\approx$10\,m cable};
+  }
+
+\end{circuitikz}
+\end{document}
