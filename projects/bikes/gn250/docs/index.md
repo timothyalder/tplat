@@ -1,6 +1,6 @@
 # Suzuki GN250 Café Racer
 
-A 1982 Suzuki GN250 that I turned into a café racer. I started in 2020 and finished in 2025; life, work and uni got in the way. I stripped it down to the frame and did everything apart from the welding myself. Most of the fabrication was new to me and I learnt a lot.
+A 1982 Suzuki GN250 that I turned into a café racer. I started in 2020 and finished in 2025; life, work and uni got in the way. I stripped it down to the frame and did everything apart from the welding and powder coating myself. Most of the fabrication was new to me and I learnt a lot.
 
 ![The GN250 before the build](01-as-bought.jpg)
 
@@ -37,7 +37,7 @@ A 1982 Suzuki GN250 that I turned into a café racer. I started in 2020 and fini
 ## Work done
 
 - Stripped fully to the frame
-- Seat hoop welded on (by a friend) and the frame powder coated
+- Seat hoop welded on (by a friend) and the frame powder coated (not by me)
 - New wiring harness: new regulator/rectifier, Deutsch connectors throughout, new indicators, tail light and LED headlight
 - Cleaned up the old cut wiring and cut down the number of cable runs
 - New bearings, tyres and brakes
