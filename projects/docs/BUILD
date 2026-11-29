@@ -28,6 +28,7 @@ doc_publish(
         "//projects/math/docs",
         "//projects/research",
         "//projects/electronics/docs",
+        "//projects/bikes/docs",
     ],
     index = "//:README.md",
     menu = [

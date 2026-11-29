@@ -1,0 +1,202 @@
+% Suzuki GN250 wiring, redrawn from the hand-drawn Wiring.pdf.
+% Build the SVG used on the page (TeX Live + circuitikz):
+%   latex -jobname=wiring '\def\pgfsysdriver{pgfsys-dvisvgm.def}\input{wiring.tex}'
+%   dvisvgm --no-fonts -o wiring.svg wiring.dvi
+% pdflatex wiring.tex also works for a PDF.
+\documentclass[border=0pt]{standalone}
+\usepackage[european, straightvoltages]{circuitikz}
+\usepackage[scaled]{helvet}
+\usepackage[T1]{fontenc}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\sansmath
+\usetikzlibrary{backgrounds}
+
+\ctikzset{switches/scale=0.9, diodes/scale=0.8, inductors/scale=0.8}
+\tikzset{
+  wl/.style={font=\scriptsize, text=black!65},
+  lbl/.style={font=\footnotesize, align=center},
+  pin/.style={font=\scriptsize},
+  block/.style={draw, thick, fill=white},
+  group/.style={draw, dashed, black!45},
+}
+
+\begin{document}
+\begin{circuitikz}[
+    show background rectangle,
+    background rectangle/.style={fill=white},
+    inner frame sep=8pt,
+  ]
+
+  % ==================================================================
+  % Battery, red feed and key (a)
+  % ==================================================================
+  \draw (0,-9.5) node[ground]{} to[battery1, invert, l=battery] (0,-7.5);
+  \draw (0,-7.5) -- (0,8.6);
+  \node[wl, left] at (0,4) {R};
+  \draw (0,8.6) to[nos, l=key (a)] (0,11) -- (2,11);
+  \node[wl, above] at (0.9,11) {O};
+
+  % orange (switched) rail
+  \draw (2,11) -- (30,11);
+
+  % ==================================================================
+  % Horn
+  % ==================================================================
+  \draw (2,11) node[circ]{} to[buzzer, l_=horn] (2,7.8)
+        to[nos, l_=horn sw.] (2,5) -- (2,4.6) node[ground]{};
+
+  % ==================================================================
+  % Brake light: lever and foot switches in parallel
+  % ==================================================================
+  \draw (4.5,11) node[circ]{} -- (4.5,10) node[circ]{};
+  \draw (4.5,10) to[nos, l_=lever] (4.5,7.6) node[circ]{};
+  \draw (4.5,10) -- (6.3,10) to[nos, l=foot] (6.3,7.6) -- (4.5,7.6);
+  \draw (4.5,7.6) -- (4.5,7.0) to[leDo, l_=brake light] (4.5,4.8) node[ground]{};
+  \node[wl, right] at (4.5,7.25) {W/B};
+
+  % ==================================================================
+  % Indicators: DC flasher -> switch -> front/rear LEDs
+  % ==================================================================
+  \draw (9,11) node[circ]{} to[generic, l_={DC flasher}] (9,8.4);
+  \node[wl, right] at (9,8.15) {Lbl};
+  \draw (9,8.4) -- (9,7.9) node[spdt, rotate=-90, anchor=in] (ind) {};
+  \node[lbl, left] at ([xshift=-4mm, yshift=2mm]ind.center) {ind.\\sw.};
+  % left side (black)
+  \draw (ind.out 2) |- (8.4,6.2) node[circ] (nl) {};
+  \node[wl, left] at (8.4,6.55) {B};
+  \draw (nl) -- (8.4,5.6) to[leDo] (8.4,3.6) node[ground]{};
+  \draw (nl) -- (7.6,6.2) -- (7.6,5.6) to[leDo] (7.6,3.6) node[ground]{};
+  \node[lbl, below] at (8,2.9) {left\\front, rear};
+  % right side (pale green)
+  \draw (ind.out 1) |- (11,6.2) node[circ] (nr) {};
+  \node[wl, above] at (10.4,6.2) {Lg};
+  \draw (nr) -- (11,5.6) to[leDo] (11,3.6) node[ground]{};
+  \draw (nr) -- (11.8,6.2) -- (11.8,5.6) to[leDo] (11.8,3.6) node[ground]{};
+  \node[lbl, below] at (11.4,2.9) {right\\front, rear};
+  % dash indicator lamp fed through two diodes
+  \draw (ind.out 2 |- 0,6.9) node[circ]{} -- (12.6,6.9) to[D] (14.2,6.9) node[circ] (dj) {};
+  \draw (11.8,6.2) -- (11.8,6.0) -- (12.6,6.0) to[D] (14.2,6.0) -- (dj);
+  \draw (dj) -- (15.5,6.9);
+  \node[wl, above] at (14.85,6.9) {Y};
+
+  % ==================================================================
+  % Dash
+  % ==================================================================
+  \draw[block] (15.5,4.4) rectangle (18.5,8.6);
+  \node[font=\bfseries\small] at (17,7.7) {dash};
+  \node[pin, anchor=west] at (15.5,6.9) {ind.};
+  \node[pin, anchor=east] at (18.5,6.9) {high beam};
+  \draw (17,11) node[circ]{} -- (17,8.6);
+  \node[wl, right] at (17,9.6) {O$\to$G};
+  % bottom pins: neutral, running light, ground
+  \draw (15.9,4.4) -- (15.9,3.2) node[ocirc]{};
+  \node[lbl, below] at (15.9,3.1) {neutral\\sw.};
+  \draw (17,4.4) -- (17,3.2) node[ocirc]{};
+  \node[lbl, below] at (17,3.1) {running\\light};
+  \draw (18.1,4.4) -- (18.1,3.4) node[ground]{};
+  \node[pin] at (15.95,4.7) {N};
+  \node[pin] at (17,4.7) {RL};
+  \node[pin] at (18.1,4.7) {E};
+  \node[wl, left] at (15.9,3.8) {B$\to$G/B};
+  \node[wl, right] at (17,3.8) {G$\to$O};
+  \node[wl, right] at (18.1,3.8) {B/W};
+
+  % ==================================================================
+  % Headlight: dimmer switch, low and high beam
+  % ==================================================================
+  \draw (21,11) node[circ]{} -- (21,9.8) node[spdt, rotate=-90, anchor=in] (dim) {};
+  \node[lbl, left] at ([xshift=-2mm]dim.center) {dimmer};
+  \draw (dim.out 2) |- (20.4,7.6) -- (20.4,6.9) node[circ]{} to[leDo, l_=high] (20.4,4.8) node[ground]{};
+  \node[wl, left] at (20.4,7.9) {Y};
+  \draw (dim.out 1) |- (21.8,7.6) to[leDo, l=low] (21.8,4.8) node[ground]{};
+  \node[wl, right] at (21.8,7.9) {W};
+  \draw (20.4,6.9) -- (18.5,6.9);
+  \node[wl, above] at (19.3,6.9) {Y$\to$B};
+  \node[lbl] at (21.1,3.8) {headlight};
+
+  % ==================================================================
+  % Running lights: light switch (a) -> key (b) -> HL and TL
+  % ==================================================================
+  \draw (25,11) node[circ]{} to[nos, l=light sw. (a)] (25,8.8);
+  \node[wl, left] at (25,10.4) {O/R};
+  \draw (25,8.8) to[nos, l=key (b)] (25,6.6);
+  \node[wl, left] at (25,8.8) {Gr};
+  \draw (25,6.6) -- (25,6.0) node[circ]{} to[leDo, l_=HL] (25,4.0) node[ground]{};
+  \node[wl, left] at (25,6.3) {Br};
+  \draw (25,6.0) -- (26.6,6.0) to[leDo, l=TL] (26.6,4.0) node[ground]{};
+  \node[lbl] at (25.8,3.0) {running lights};
+
+  % ==================================================================
+  % Charging: AC generator -> light switch (b) -> reg/rec -> battery
+  % ==================================================================
+  \draw[block] (2.5,-4.2) rectangle (5,-0.8);
+  \node[lbl, font=\bfseries\footnotesize] at (3.75,0.0) {reg./rect.};
+  \node[pin, anchor=west] at (2.5,-1.5) {+};
+  \node[pin, anchor=east] at (5,-1.5) {W/R};
+  \node[pin, anchor=east] at (5,-2.5) {Y};
+  \node[pin, anchor=east] at (5,-3.5) {W/B};
+  \draw (0,-1.5) node[circ]{} -- (2.5,-1.5);
+  \draw (3.75,-4.2) -- (3.75,-4.6) node[ground]{};
+  \draw[block] (9.5,-4.2) rectangle (11.5,-0.8);
+  \node[lbl, font=\bfseries\footnotesize] at (10.5,0.0) {AC generator};
+  \draw (5,-1.5) to[nos, l=light sw. (b), -] (8,-1.5) -- (9.5,-1.5);
+  \node[wl, above] at (8.75,-1.5) {W/G};
+  \draw (5,-2.5) -- (9.5,-2.5);
+  \node[wl, above] at (7.25,-2.5) {Y};
+  \draw (5,-3.5) -- (9.5,-3.5);
+  \node[wl, above] at (7.25,-3.5) {W/B};
+  \foreach \y in {-1.5,-2.5,-3.5} { \node[circ] at (9.5,\y) {}; }
+
+  % ==================================================================
+  % Starter: solenoid contacts in the battery-motor circuit
+  % ==================================================================
+  \node[draw, circle, thick, minimum size=0.9cm, inner sep=0pt] (m) at (13,-7.1) {M};
+  \draw (0,-6) node[circ]{} -- (9.6,-6) to[nos, l=solenoid] (11.6,-6) -- (13,-6) -- (m.north);
+  \draw (m.south) -- (13,-8.4) node[ground]{};
+  \node[lbl, right] at (13.5,-7.1) {starter\\motor};
+  \draw (8.4,-10.4) -- (8.4,-7) -- (9,-7)
+        to[L, l=coil] (9,-9) -- (9,-9.2) node[ground]{};
+  \draw[group] (7.9,-5.3) rectangle (12.1,-9.85);
+  \node[lbl, anchor=north east] at (12.05,-9.25) {starter solenoid};
+  \draw[dashed] (9,-7) -- (10.6,-6.25);
+
+  % ==================================================================
+  % Ignition: kill switch, starter button, CDI, coil, pickup
+  % ==================================================================
+  \draw (30,11) -- (30,0.8) to[nos, l=kill sw.] (30,-1.4) node[circ] (ow) {};
+  \node[wl, right] at (30,-1.9) {O/W};
+  \draw (ow) to[nos, l=starter btn] (30,-5.2) -- (30,-10.4) -- (8.4,-10.4);
+  \node[wl, above] at (20,-10.4) {Y/G};
+
+  % CDI box
+  \draw[block] (22.5,-5.2) rectangle (25,-2);
+  \node[font=\bfseries\small] at (23.75,-3.6) {CDI};
+  \draw (ow) -- (21.5,-1.4) -- (21.5,-2.4) node[circ]{} -- (22.5,-2.4);
+  \node[wl, above] at (26,-1.4) {O/W};
+  \draw (25,-2.6) -- (26.6,-2.6) to[L, l=pickup] (26.6,-4.6) -- (25,-4.6);
+  \node[wl, above] at (25.8,-2.6) {G};
+  \node[wl, below] at (25.8,-4.6) {O/R};
+  \draw (23.75,-5.2) -- (23.75,-5.6) node[ground]{};
+
+  % ignition coil and plug
+  \draw (19.5,-3.4) node[transformer core] (tc) {};
+  \draw (tc.B1) -| (21.5,-2.4);
+  \draw (tc.B2) -- (22.5,-4.4|-tc.B2) -- (22.5,-4.4);
+  \node[wl, below] at (21.6,-4.4|-tc.B2) {W};
+  \node[lbl, below] at (19.5,-5.0) {ignition coil};
+  \draw (tc.A1) -- (16.6,-2.4|-tc.A1) -- (16.6,-3.0);
+  \fill (16.6,-3.12) -- (16.45,-3.0) -- (16.75,-3.0) -- cycle;
+  \fill (16.6,-3.23) -- (16.45,-3.35) -- (16.75,-3.35) -- cycle;
+  \draw (16.6,-3.35) -- (16.6,-4.0) node[ground]{};
+  \draw (tc.A2) -- (17.6,-4.6|-tc.A2) -- (17.6,-4.6) node[ground]{};
+  \node[lbl, left] at (16.25,-3.2) {spark\\plug};
+  % ==================================================================
+  % Notes
+  % ==================================================================
+  \node[font=\scriptsize, align=left, text=black!70, anchor=north west] at (1.2,1.6)
+    {(a) and (b) are two contacts of the same switch.\\
+     Wire colours as marked on the original sketch;\\
+     arrows (e.g.\ O$\to$G) are colour changes as written there.};
+\end{circuitikz}
+\end{document}
