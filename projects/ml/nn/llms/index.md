@@ -1,3 +1,10 @@
+
+attention
+mixture-of-experts architecture
+kv cache
+harness design
+
+
 https://www.youtube.com/watch?v=LPZh9BOjkQs
 https://www.youtube.com/watch?v=wjZofJX0v4M
 https://www.youtube.com/watch?v=eMlx5fFNoYc
