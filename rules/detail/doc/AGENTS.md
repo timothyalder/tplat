@@ -136,3 +136,9 @@ gotchas that showed up this way:
   of tokens can come out of sentence order (`fox` swapped with `brown`) once any edge
   crosses between columns. Remove the crossing edges rather than fighting the layout:
   `~~~` invisible links force a rank, not an order, and the `elk` renderer isn't bundled.
+- A flowchart can't draw shapes like a U-Net's "U": dagre turns any chain into a straight
+  line, whichever way you declare the edges. A `block-beta` grid with `space:N` padding
+  and `a --> b` edges between blocks places every node exactly where you put it.
+
+Markdown tables need spaced delimiter rows (`| --- | --- |`). markdownlint-cli 0.48's
+MD060 rejects the compact `|---|---|` form, and that breaks the site's lint action.

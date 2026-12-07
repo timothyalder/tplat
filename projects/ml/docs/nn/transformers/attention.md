@@ -49,7 +49,7 @@ flowchart LR
 
 Attention is a powerful mechanism; it can be used to transfer information across **large** sequences (i.e., the full context window) and can be extended beyond single words.
 
-Attention was introduced in the seminal research paper "Attention Is All You Need" [1].
+Attention was introduced in the seminal research paper "Attention Is All You Need" [2].
 
 ## Attention Pattern
 
