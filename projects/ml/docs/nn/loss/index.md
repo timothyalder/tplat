@@ -1,6 +1,6 @@
 # Loss Functions
 
-## Softmax 
+## Softmax
 
 Softmax turns an arbitrary list of numbers into a valid probability distribution, such that they sum to one.
 

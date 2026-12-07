@@ -12,7 +12,7 @@ So how do we allocate this memory?
 
 A naive inference infrastructure will reserve a contiguous block of GPU vRAM based on the maximum number of output tokens a user might request.
 
-Paged attention is analagous to operating system memory paging. Instead of requiring a contiguous block of memory, paging breaks KV cache into small fixed pages sizes. Just as the kernel does for an operating system, a lightweight block model maps logical page addresses to physical page addresses. 
+Paged attention is analagous to operating system memory paging. Instead of requiring a contiguous block of memory, paging breaks KV cache into small fixed pages sizes. Just as the kernel does for an operating system, a lightweight block model maps logical page addresses to physical page addresses.
 
 ## References
 

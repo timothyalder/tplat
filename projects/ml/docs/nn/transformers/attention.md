@@ -6,7 +6,7 @@ Consider the following sequence of text:
 
 > *"The quick brown fox jumps over the lazy dog"*
 
-In a large language model (LLM), a tokeniser is used to embed this sequence into a series of high dimensional vectors. Using attention, we can enrich each token with semantic meaning that is only present when considering each token in context to the broader sequence. 
+In a large language model (LLM), a tokeniser is used to embed this sequence into a series of high dimensional vectors. Using attention, we can enrich each token with semantic meaning that is only present when considering each token in context to the broader sequence.
 
 ```mermaid
 ---
@@ -131,7 +131,7 @@ block-beta
 
 Next, we apply a softmax to each column of this matrix in order to collapse the distribution of values to a normalised range. We call the resulting grid the attention pattern.
 
-We have now achieved a numerical representation where the weights within the matrix indicate how relevant the word on the left (the key) is to the query on top. 
+We have now achieved a numerical representation where the weights within the matrix indicate how relevant the word on the left (the key) is to the query on top.
 
 In a more compact notation, this can be written as:
 
@@ -141,7 +141,7 @@ $$
 
 where $Q$ and $K$ represent the full arrays of query and key vectors, $K^{T}Q$ is a compact way of representing the grid of dot products, and $\sqrt{d_{k}}$ is the square root of the dimension of the key-query space, applied for numerical stability.
 
-## Normalised Attention Pattern 
+## Normalised Attention Pattern
 
 You might have noticed that this mechanism is bidirectional: it encodes both how prior tokens attend to future tokens, and how future tokens attend to prior tokens. During training, the model is simultaneously predicting the next token for every possible sequence of tokens in the passage.
 
@@ -197,7 +197,7 @@ We then take the sum of all the scaled value vectors within this column to produ
 
 This process would be done for every column, producing an enrichment for every token within the original sequence. Altogether, this forms a single head of attention.
 
-> You may have noticed that, in this example, the size of the value matrix would be equal to the square of the embedding dimensionality. In reality, the value map is constrained to be a *low-rank transformation*. 
+> You may have noticed that, in this example, the size of the value matrix would be equal to the square of the embedding dimensionality. In reality, the value map is constrained to be a *low-rank transformation*.
 
 ## Multi-head Attention
 
@@ -209,7 +209,7 @@ For each block, a $\Delta\vec{E}$ update to the original token embedding is prop
 
 The attention mechanism is not just restricted to LLMs - attention may be used in any application where seeking to enrich a x(set, split, standalone) of vectors with contextual meaning derived from the x(original ordered sequence).
 
-# References
+## References
 
 [1] Sanderson, G. (2024) *Attention in transformers, step-by-step*. 3Blue1Brown. [Online]. Available at: https://www.3blue1brown.com/lessons/attention/
 
