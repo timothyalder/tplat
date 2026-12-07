@@ -26,6 +26,7 @@ doc_publish(
         "//projects/linux",
         "//projects/cs",
         "//projects/math/docs",
+        "//projects/ml/docs",
         "//projects/research",
         "//projects/electronics/docs",
         "//projects/bikes/docs",
