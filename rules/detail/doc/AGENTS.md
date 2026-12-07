@@ -124,3 +124,15 @@ with `python3 -m http.server`). One mistake that parses fine but renders wrong: 
 `: a2, 1, 2` still ignores the numeric start, so every bar starts at 0. Use
 `after <id>` with durations (`: a2, after a1, 1s`) instead, plus `tickInterval 1second`
 to avoid duplicated axis labels.
+
+You can check layout without building the site by loading
+`node_modules/mermaid/dist/mermaid.min.js` (pinned to the theme's version) into puppeteer
+pointed at the system Chrome, calling `mermaid.render`, and screenshotting the SVG. Two
+gotchas that showed up this way:
+
+- In `block-beta`, the inline `id["label"]:::cls` shorthand is a lexical error in
+  11.17.2. Use separate `class id1,id2 cls` lines instead.
+- A flowchart's dagre layout reorders sibling nodes to cut down edge crossings, so a row
+  of tokens can come out of sentence order (`fox` swapped with `brown`) once any edge
+  crosses between columns. Remove the crossing edges rather than fighting the layout:
+  `~~~` invisible links force a rank, not an order, and the `elk` renderer isn't bundled.
