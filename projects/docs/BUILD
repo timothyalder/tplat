@@ -22,6 +22,7 @@ doc_publish(
         "//projects/fpga/docs",
         "//projects/cryptography/docs",
         "//projects/digitalcomms/docs",
+        "//projects/signal_processing/docs",
         "//projects/networking/docs",
         "//projects/linux",
         "//projects/cs",
